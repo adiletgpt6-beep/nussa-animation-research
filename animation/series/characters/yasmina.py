@@ -14,7 +14,7 @@ from face import FaceStyle
 from common_parts import torso_shape, folds, scarf_cap, flower
 from family_parts import feat_center, hair_back_full
 
-SKIN = (247, 212, 188)
+SKIN = (250, 216, 194)
 HAIR = (86, 54, 42)
 SCARF = (255, 208, 96)
 DRESS = (246, 162, 140)
@@ -98,16 +98,22 @@ def draw_head_front(c, R, t, p, lw):
         if side * t > -0.6:
             sx = xf + side * R * 0.80 * (1 - 0.3 * abs(t))
             D.tapered([(sx, -R * 0.30), (sx + side * R * 0.05, R * 0.05), (sx + side * R * 0.02, R * 0.30)], R * 0.10, R * 0.03, HAIR, mid=R * 0.11)
-    # чёлка: мягкие пряди
-    for dx, ln in ((-0.36, 0.20), (-0.16, 0.26), (0.06, 0.24), (0.26, 0.19)):
+    # чёлка: тонкие мягкие пряди с бликом
+    for dx, ln in ((-0.40, 0.16), (-0.27, 0.24), (-0.13, 0.28), (0.01, 0.25), (0.15, 0.29), (0.28, 0.22), (0.38, 0.15)):
         x0 = xf + dx * R
-        D.tapered([(x0 - R * 0.10, -R * 0.42), (x0 - R * 0.01, -R * (0.36 - ln * 0.5)), (x0 + R * 0.07, -R * (0.38 - ln))], R * 0.12, R * 0.02, HAIR, mid=R * 0.13)
-    cap = scarf_cap(c, R, t, SCARF, shade(SCARF, 0.55), lw, pattern=dots, front_drop=0.50, back_drop=0.62, scale=1.10)
-    # подвёрнутый край платочка — мягкий валик над чёлкой
-    edge = [(x, -0.50 * R + 0.42 * R * ((x - xf) / R) ** 2) for x in np.linspace(xf - 0.78 * R, xf + 0.78 * R, 14)]
-    edge = [(x, y) for x, y in edge if x * x + y * y < (1.08 * R) ** 2]
-    D.tapered(edge, R * 0.05, R * 0.05, shade(SCARF, 1.08), mid=R * 0.09, alpha=0.95)
-    D.tapered([(x, y + R * 0.045) for x, y in edge], R * 0.01, R * 0.01, shade(SCARF, 0.62), mid=R * 0.025, alpha=0.8)
+        D.tapered([(x0 - R * 0.05, -R * 0.44), (x0 + R * 0.01, -R * (0.36 - ln * 0.5)), (x0 + R * 0.05, -R * (0.38 - ln))], R * 0.085, R * 0.015, HAIR, mid=R * 0.09)
+    D.tapered([(xf - R * 0.30, -R * 0.36), (xf - R * 0.05, -R * 0.40), (xf + R * 0.22, -R * 0.36)], R * 0.01, R * 0.01, shade(HAIR, 1.9), alpha=0.45, mid=R * 0.03)
+    cap = scarf_cap(c, R, t, SCARF, shade(SCARF, 0.68), lw * 0.8, pattern=dots, front_drop=0.47, back_drop=0.62, scale=1.10)
+    if cap is not None:
+        # мягкие складки ткани от узелка на затылке и тень по краю у лба — ткань, а не каска
+        c.save(); c.clipPath(cap, skia.ClipOp.kIntersect, True)
+        kx = -math.sin(t * 1.15) * R * 0.75
+        for k, a in enumerate((-1.0, -0.55, -0.1, 0.35)):
+            ex = kx + math.sin(a + 1.6) * R * 1.4
+            D.tapered([(kx, -R * 0.2), (kx * 0.5 + ex * 0.5, -R * 0.75), (ex, -R * 1.05)], R * 0.01, R * 0.01, shade(SCARF, 0.78), alpha=0.5, mid=R * 0.04)
+        edge = [(x, -0.47 * R + 0.42 * R * ((x - xf) / R) ** 2) for x in np.linspace(xf - 0.9 * R, xf + 0.9 * R, 14)]
+        D.tapered([(x, y - R * 0.03) for x, y in edge], R * 0.02, R * 0.02, shade(SCARF, 0.82), alpha=0.6, mid=R * 0.06)
+        c.restore()
 
 
 def draw_head_backview(c, R, t, p, lw):

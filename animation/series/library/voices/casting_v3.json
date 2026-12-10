@@ -1,0 +1,145 @@
+{
+ "date": "2026-12-10",
+ "model": "eleven_v4",
+ "request": "заказчик: голоса женские, более нежные; выбор поручен исполнителю",
+ "method": "6 мягких женских кандидатов на роль из Voice Library (ru-RU), 2 пробы (радость и нежность/грусть). Метрики: WER faster-whisper, медианная F0, диапазон интонации, оценка возраста голоса. Человеком не прослушано.",
+ "candidates": {
+  "brother/Ekaterina": {
+   "f0": 228,
+   "range_st": 13.2,
+   "dur": 7.6,
+   "age": 21.4,
+   "wer": 0.07
+  },
+  "brother/Irina": {
+   "f0": 202,
+   "range_st": 9.3,
+   "dur": 7.8,
+   "age": 24.6,
+   "wer": 0.07
+  },
+  "brother/Kristina": {
+   "f0": 214,
+   "range_st": 11.3,
+   "dur": 8.1,
+   "age": 25.2,
+   "wer": 0.0
+  },
+  "brother/Mishki": {
+   "f0": 205,
+   "range_st": 7.1,
+   "dur": 7.8,
+   "age": 21.6,
+   "wer": 0.21
+  },
+  "brother/Natalia": {
+   "f0": 200,
+   "range_st": 10.2,
+   "dur": 8.2,
+   "age": 31.9,
+   "wer": 0.0
+  },
+  "brother/Valeria": {
+   "f0": 243,
+   "range_st": 13.5,
+   "dur": 7.9,
+   "age": 28.0,
+   "wer": 0.0
+  },
+  "mother/Kari": {
+   "f0": 195,
+   "range_st": 18.2,
+   "dur": 9.8,
+   "age": 26.8,
+   "wer": 0.06
+  },
+  "mother/KateS": {
+   "f0": 189,
+   "range_st": 12.0,
+   "dur": 9.6,
+   "age": 31.8,
+   "wer": 0.06
+  },
+  "mother/Marina": {
+   "f0": 168,
+   "range_st": 18.9,
+   "dur": 9.8,
+   "age": 29.2,
+   "wer": 0.0
+  },
+  "mother/Nina": {
+   "f0": 199,
+   "range_st": 9.3,
+   "dur": 9.6,
+   "age": 24.8,
+   "wer": 0.11
+  },
+  "mother/Rina": {
+   "f0": 190,
+   "range_st": 9.4,
+   "dur": 9.8,
+   "age": 21.9,
+   "wer": 0.0
+  },
+  "mother/VictoriaW": {
+   "f0": 199,
+   "range_st": 10.0,
+   "dur": 9.5,
+   "age": 25.8,
+   "wer": 0.06
+  },
+  "sister/Anna": {
+   "f0": 277,
+   "range_st": 14.1,
+   "dur": 7.4,
+   "age": 25.5,
+   "wer": 0.0
+  },
+  "sister/ElenaT": {
+   "f0": 260,
+   "range_st": 9.7,
+   "dur": 7.2,
+   "age": 29.6,
+   "wer": 0.17
+  },
+  "sister/Lunya": {
+   "f0": 310,
+   "range_st": 19.2,
+   "dur": 7.5,
+   "age": 26.8,
+   "wer": 0.0
+  },
+  "sister/MariyaL": {
+   "f0": 269,
+   "range_st": 16.3,
+   "dur": 7.4,
+   "age": 20.9,
+   "wer": 0.0
+  },
+  "sister/Mira": {
+   "f0": 271,
+   "range_st": 8.5,
+   "dur": 7.3,
+   "age": 29.4,
+   "wer": 0.0
+  },
+  "sister/Nataly": {
+   "f0": 294,
+   "range_st": 15.0,
+   "dur": 6.9,
+   "age": 18.9,
+   "wer": 0.0
+  }
+ },
+ "chosen": {
+  "sister": "Lunya",
+  "brother": "Kristina",
+  "mother": "Marina"
+ },
+ "why": {
+  "Lunya": "самый звонкий и широкий по интонации (310 Гц, 19 пт), без ошибок",
+  "Kristina": "мягкий, без ошибок произношения, «Ясми» распознаётся правильно",
+  "Marina": "мягкий тёплый, самый широкий диапазон (19 пт), без ошибок"
+ },
+ "page": "https://claude.ai/artifact/TDKsafbxYnUAmh2wUGUYLf"
+}

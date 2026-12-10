@@ -55,6 +55,14 @@ def feat_x(theta, t, R, k=0.92):
 def draw_eye(c, x, y, rx, ry, fs, look, blink, squint, wide, lid_down, side, t):
     """Один глаз. look=(lx,ly) -1..1; blink 0..1; squint — нижнее веко (улыбка)."""
     D = Draw(c)
+    if squint > 0.62 and blink < 0.5 and lid_down < 0.5:
+        # счастливый прищур: глаз-дуга «^^»
+        k = min(1.0, (squint - 0.62) / 0.25)
+        D.tapered([(x - rx * 1.0, y + ry * 0.25), (x, y - ry * (0.35 + 0.25 * k)), (x + rx * 1.0, y + ry * 0.25)], 2.0, 2.0, fs.lash, mid=max(3.5, rx * 0.22))
+        if fs.lashes:
+            outer = 1 if side > 0 else -1
+            D.tapered([(x + outer * rx * 0.95, y + ry * 0.2), (x + outer * rx * 1.25, y - ry * 0.05)], 2.0, 0.6, fs.lash)
+        return
     ry_eff = ry * (1 + 0.12 * wide)
     eye = smooth_path(ellipse_pts(x, y, rx, ry_eff, 28))
     # белок
@@ -69,12 +77,16 @@ def draw_eye(c, x, y, rx, ry, fs, look, blink, squint, wide, lid_down, side, t):
                                             [col(shade(fs.iris, 0.55)), col(fs.iris), col(fs.iris2)], [0.0, 0.5, 1.0])
     p = skia.Paint(AntiAlias=True); p.setShader(shader)
     c.drawOval(skia.Rect(ix - ir * 0.92, iy - ir, ix + ir * 0.92, iy + ir), p)
-    c.drawOval(skia.Rect(ix - ir * 0.5, iy - ir * 0.55, ix + ir * 0.5, iy + ir * 0.55), paint((22, 14, 18)))
+    # нижнее свечение радужки и тёмный ободок — глаз «живой», с глубиной
+    c.drawOval(skia.Rect(ix - ir * 0.62, iy + ir * 0.05, ix + ir * 0.62, iy + ir * 0.85), paint(mix(fs.iris2, (255, 236, 200), 0.35), 0.55, blur=ir * 0.18))
+    c.drawOval(skia.Rect(ix - ir * 0.92, iy - ir, ix + ir * 0.92, iy + ir), paint(shade(fs.iris, 0.45), 0.9, style="stroke", width=max(1.0, ir * 0.09)))
+    c.drawOval(skia.Rect(ix - ir * 0.48, iy - ir * 0.52, ix + ir * 0.48, iy + ir * 0.52), paint((22, 14, 18)))
     # тень верхнего века на белке
     c.drawOval(skia.Rect(x - rx * 1.3, y - ry_eff * 2.05, x + rx * 1.3, y - ry_eff * 0.55), paint((120, 90, 110), 0.22, blur=ry * 0.25))
     # блики
     c.drawOval(skia.Rect(ix - ir * 0.62, iy - ir * 0.72, ix - ir * 0.12, iy - ir * 0.22), paint((255, 255, 255)))
     c.drawOval(skia.Rect(ix + ir * 0.25, iy + ir * 0.25, ix + ir * 0.48, iy + ir * 0.48), paint((255, 255, 255), 0.85))
+    c.drawCircle(ix + ir * 0.42, iy - ir * 0.45, ir * 0.09, paint((255, 255, 255), 0.9))
     c.restore()
     # веко (моргание / прищур сверху)
     close = max(blink, lid_down)
@@ -118,7 +130,7 @@ def draw_eye(c, x, y, rx, ry, fs, look, blink, squint, wide, lid_down, side, t):
                 D.tapered([(bx, by), (bx + outer * rx * 0.28, by - ry * 0.26)], 2.2, 0.6, fs.lash)
         # нижнее веко — лёгкий штрих
         D.tapered([(x - rx * 0.6, y + ry_eff * 0.95), (x, y + ry_eff * 1.02), (x + rx * 0.55, y + ry_eff * 0.95)], 0.6, 0.6,
-                  shade(fs.skin, 0.72), mid=1.4, alpha=0.7)
+                  shade(fs.skin, 0.80), mid=1.0, alpha=0.22)
 
 
 def draw_brow(c, x, y, w, fs, up, inner, angle_side, t, side):
@@ -181,8 +193,8 @@ def draw_face(c, R, fs, st, t, pitch=0.0):
     for s in (-1, 1):
         cx_, vis = feat_x(s * 0.62, t, R, 0.9)
         if vis > 0.05:
-            c.drawOval(skia.Rect(cx_ - R * 0.16 * vis, R * 0.33 + py - R * 0.09, cx_ + R * 0.16 * vis, R * 0.33 + py + R * 0.09),
-                       paint(fs.blush, 0.38 + 0.25 * st.get("blush", 0), blur=R * 0.07))
+            c.drawOval(skia.Rect(cx_ - R * 0.19 * vis, R * 0.36 + py - R * 0.10, cx_ + R * 0.19 * vis, R * 0.36 + py + R * 0.10),
+                       paint(fs.blush, 0.42 + 0.3 * st.get("blush", 0), blur=R * 0.09))
     # глаза (дальний рисуем первым)
     order = sorted((-1, 1), key=lambda s: feat_x(s * fs.eye_sep, t, R)[1])
     for s in order:
@@ -208,9 +220,10 @@ def draw_face(c, R, fs, st, t, pitch=0.0):
     # нос
     nx, _ = feat_x(0, t, R, 0.98)
     ny = R * fs.nose_y + py
-    D.tapered([(nx - R * 0.05 * (1 if t >= 0 else -1) * 0.4, ny - R * 0.06), (nx + R * 0.04 * t, ny + R * 0.03),
-               (nx + R * 0.07 * (1 - abs(t)) - R * 0.05, ny + R * 0.05)], 1.2, 1.2, shade(fs.skin, 0.66), mid=2.6)
-    c.drawOval(skia.Rect(nx - R * 0.035, ny - R * 0.05, nx + R * 0.005, ny - R * 0.02), paint((255, 255, 255), 0.45))
+    # нос-кнопочка: мягкая тень снизу и блик, без жёсткого контура
+    c.drawOval(skia.Rect(nx - R * 0.07 + R * 0.03 * t, ny - R * 0.005, nx + R * 0.05 + R * 0.03 * t, ny + R * 0.055), paint(shade(fs.skin, 0.80), 0.75, blur=R * 0.02))
+    c.drawOval(skia.Rect(nx - R * 0.055 + R * 0.03 * t, ny - R * 0.05, nx + R * 0.045 + R * 0.03 * t, ny + R * 0.03), paint(fs.skin))
+    c.drawOval(skia.Rect(nx - R * 0.03, ny - R * 0.04, nx + R * 0.0, ny - R * 0.015), paint((255, 255, 255), 0.55))
     # рот
     mx, _ = feat_x(0, t, R, 0.9)
     draw_mouth(c, mx, R * fs.mouth_y + py, R, st.get("mouth", mouth_vec({"X": 1})), fs, t)

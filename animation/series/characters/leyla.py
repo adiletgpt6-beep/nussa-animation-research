@@ -14,10 +14,10 @@ from common_parts import torso_shape, folds
 from family_parts import hijab_back, hijab_front
 
 SKIN = (242, 204, 178)
-HIJAB = (234, 184, 176)
+HIJAB = (238, 178, 172)
 HIJAB_LINE = (176, 120, 116)
 DRESS = (138, 172, 146)
-CARDI = (248, 236, 214)
+CARDI = (232, 206, 172)
 
 
 def draw_torso(c, J, p, lw):
