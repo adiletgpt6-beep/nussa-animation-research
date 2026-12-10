@@ -16,7 +16,7 @@ from face import mouth_vec
 from actor import Actor
 from motion import Track, FPS, harden
 import samir, yasmina, leyla, hedgehog, props
-import loc_yard, loc_home
+import loc_yard, loc_home, life
 from home_common import LIGHT
 import inserts as I
 from script import LINES
@@ -29,9 +29,9 @@ class Episode:
     def __init__(self, voice_dir):
         self.voice_dir = voice_dir
         self.n_frames = int(DUR * FPS)
-        self.S = Actor("samir", Character(samir.DESIGN), seed=2, extra=dict(step=64, run_step=110, style=dict(noise=1.0, nod=1.0, bob=1.1, swing=1.05)))
-        self.Y = Actor("yasmina", Character(yasmina.DESIGN), seed=1, extra=dict(step=54, run_step=98, style=dict(noise=1.3, nod=1.25, bob=1.4, swing=1.15)))
-        self.L = Actor("leyla", Character(leyla.DESIGN), seed=3, extra=dict(step=60, run_step=88, style=dict(noise=0.55, nod=0.6, bob=0.55, swing=0.55, listen=0.9)))
+        self.S = Actor("samir", Character(samir.DESIGN), seed=2, extra=dict(step=64, run_step=110, style=dict(noise=1.0, nod=1.0, bob=1.1, swing=1.05, gesture=1.0)))
+        self.Y = Actor("yasmina", Character(yasmina.DESIGN), seed=1, extra=dict(step=54, run_step=98, style=dict(noise=1.3, nod=1.25, bob=1.4, swing=1.15, gesture=1.2)))
+        self.L = Actor("leyla", Character(leyla.DESIGN), seed=3, extra=dict(step=60, run_step=88, style=dict(noise=0.55, nod=0.6, bob=0.55, swing=0.55, listen=0.9, gesture=0.6)))
         self.actors = {"samir": self.S, "yasmina": self.Y, "leyla": self.L}
         for a in self.actors.values():
             a.others = {k: v for k, v in self.actors.items() if v is not a}
@@ -167,10 +167,26 @@ class Episode:
                 self.layers[key] = (loc_home.render_layers(name, preset), loc_home.PARALLAX, loc_home.WW, loc_home.WH)
         return self.layers[key]
 
+    def volume_light(self, c, a, p, preset):
+        """Объём: тёплый свет сверху, мягкая тень к ногам и контровой свет со стороны солнца — только по пикселям героя."""
+        u, x, y = p["u"], p["x"], p["y"]
+        h = 4.2 * u
+        P = LIGHT[preset]
+        top = skia.Point(x, y - h); bot = skia.Point(x, y)
+        g = skia.GradientShader.MakeLinear([top, bot], [col(P["light"], 0.16), col(P["light"], 0.0), col((60, 30, 50), 0.0), col((60, 30, 50), 0.20)],
+                                           [0.0, 0.35, 0.6, 1.0])
+        gp = skia.Paint(); gp.setShader(g); gp.setBlendMode(skia.BlendMode.kSrcATop)
+        c.drawRect(skia.Rect(x - 2 * u, y - h - u, x + 2 * u, y + u * 0.2), gp)
+        side = 1 if P.get("sun") and P["sun"][0] > 0.5 else -1
+        rim = skia.GradientShader.MakeLinear([skia.Point(x + side * 0.9 * u, y), skia.Point(x + side * 0.2 * u, y)],
+                                             [col((255, 236, 200), 0.22), col((255, 236, 200), 0.0)], [0.0, 1.0])
+        rp = skia.Paint(); rp.setShader(rim); rp.setBlendMode(skia.BlendMode.kSrcATop)
+        c.drawRect(skia.Rect(x - 2 * u, y - h - u, x + 2 * u, y + u * 0.2), rp)
+
     def actor_filter(self, preset):
         P = LIGHT[preset]
         L = P["light"]; a = P["amb"]
-        r, g, b = [min(1.08, a * (0.78 + 0.22 * c / 255)) for c in L]
+        r, g, b = [min(1.08, (0.35 + 0.65 * a) * (0.86 + 0.14 * c / 255)) for c in L]   # мягче: герои не тускнеют
         m = [r, 0, 0, 0, 0, 0, g, 0, 0, 0, 0, 0, b, 0, 0, 0, 0, 0, 1, 0]
         return skia.ColorFilters.Matrix(m)
 
@@ -225,6 +241,9 @@ class Episode:
             if b > 0.3:
                 pt.setImageFilter(skia.ImageFilters.Blur(b, b))
             c.drawImage(img, 0, 0, skia.SamplingOptions(skia.FilterMode.kLinear), pt)
+            if name == "far" and loc == "yard":
+                life.clouds(c, t, WW, P)
+                life.birds(c, t, WW, P)
             c.restore()
 
         for nm in ("far", "mid", "main"):
@@ -232,6 +251,17 @@ class Episode:
         c.save()
         c.translate(W / 2, H / 2); c.scale(z, z); c.translate(-cx, -cy)
         wind = self.env["wind"](t)
+        # живое окружение в мире
+        if loc == "yard":
+            life.butterflies(c, t, P, (1250, 2050, 760, 940))
+        elif loc == "hallway":
+            life.motes(c, t, (1400, 300, 1700, 780), P)
+        elif loc == "kitchen":
+            life.motes(c, t, (980, 260, 1500, 780), P)
+            life.steam(c, t, 545, 520)
+        elif loc == "kidsroom":
+            life.motes(c, t, (1050, 280, 1600, 780), P, n=16)
+            life.twinkle(c, t, list(range(140, 2500, 110)), 170, P)
         items = []
         for name, a in self.actors.items():
             p = a.pose(f)
@@ -254,6 +284,7 @@ class Episode:
                 lp = skia.Paint(); lp.setColorFilter(flt)
                 c.saveLayer(None, lp)
                 a.ch.draw(c, p)
+                self.volume_light(c, a, p, preset)
                 c.restore()
                 if p.get("tears", 0) > 0.05:
                     J = a.ch.skeleton(p)
@@ -306,6 +337,24 @@ class Episode:
         shader = skia.GradientShader.MakeRadial(skia.Point(W / 2, H / 2), W * 0.78, [col((0, 0, 0), 0.0), col((0, 0, 0), 0.0), col((30, 16, 30), 0.24)], [0.0, 0.62, 1.0])
         vp = skia.Paint(); vp.setShader(shader)
         c.drawRect(skia.Rect(0, 0, W, H), vp)
+
+    def post(self, arr):
+        """Постобработка кадра: мягкое свечение светлых мест (bloom), чуть больше сочности и контраста."""
+        import cv2
+        rgb = arr[..., :3].astype(np.float32)
+        h, w = rgb.shape[:2]
+        small = cv2.resize(rgb, (w // 8, h // 8), interpolation=cv2.INTER_AREA)
+        lum = small.mean(axis=2, keepdims=True)
+        glow = np.clip(small * ((lum - 170) / 85).clip(0, 1), 0, 255)
+        glow = cv2.GaussianBlur(glow, (0, 0), 6)
+        glow = cv2.resize(glow, (w, h), interpolation=cv2.INTER_LINEAR)
+        out = 255 - (255 - rgb) * (255 - glow * 0.35) / 255            # screen
+        grey = out.mean(axis=2, keepdims=True)
+        out = grey + (out - grey) * 1.12                                 # сочность
+        out = (out - 128) * 1.04 + 130                                   # мягкий контраст, чуть светлее
+        arr = arr.copy()
+        arr[..., :3] = np.clip(out, 0, 255).astype(np.uint8)
+        return arr
 
     def _font(self, size, bold=True):
         f = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"

@@ -22,6 +22,8 @@ def render(scene, out_mp4, f0=0, f1=None, every=1, preview_scale=1.0, log_every=
         scene.draw_frame(c, f)
         c.restore()
         arr = surf.makeImageSnapshot().toarray(colorType=skia.ColorType.kRGBA_8888_ColorType)
+        if hasattr(scene, "post"):
+            arr = scene.post(arr)
         pr.stdin.write(arr.tobytes())
         if (f - f0) % log_every == 0:
             print(f"frame {f}/{f1} {time.time() - t0:.0f}s", flush=True)
@@ -35,4 +37,8 @@ def still(scene, f, path, scale=1.0):
     c = surf.getCanvas()
     c.scale(scale, scale)
     scene.draw_frame(c, f)
-    surf.makeImageSnapshot().save(path)
+    img = surf.makeImageSnapshot()
+    if hasattr(scene, "post"):
+        arr = scene.post(img.toarray(colorType=skia.ColorType.kRGBA_8888_ColorType))
+        img = skia.Image.fromarray(arr, colorType=skia.ColorType.kRGBA_8888_ColorType)
+    img.save(path)

@@ -33,7 +33,7 @@ class Actor:
         self._prev = None
         self.listen = []      # (t0, t1, actor) — кого слушает (взгляд, кивки)
         self.others = {}
-        st = dict(noise=1.0, nod=1.0, bob=1.0, swing=1.0, listen=1.0)
+        st = dict(noise=1.0, nod=1.0, bob=1.0, swing=1.0, listen=1.0, gesture=1.0)
         st.update(self.extra.get("style", {}))
         self.style = st
 
@@ -95,9 +95,14 @@ class Actor:
         p["hip_x"] = T["hip_x"]
         sw = math.sin(2 * math.pi * ph) if walking else 0.0
         amp = (0.35 + 0.55 * runb) * self.style["swing"]
-        p["arm_n"] = T["arm_n"] + sw * amp * (1 - T["arm_ik_n"])
+        # жесты при разговоре: рука мягко «подчёркивает» ударные слоги (если рука свободна)
+        gest = 0.0
+        if self.talking(t) and not walking and T["arm_ik_n"] < 0.5 and not T.get("hold_n"):
+            gest = min(1.0, sum(math.exp(-((t - s0 - 0.12) / 0.28) ** 2) for s0 in self._stress[::2] if abs(t - s0) < 0.8)) * self.style["gesture"]
+        self._gest = gest
+        p["arm_n"] = T["arm_n"] + sw * amp * (1 - T["arm_ik_n"]) + 0.42 * gest
         p["arm_f"] = T["arm_f"] - sw * amp * (1 - T["arm_ik_f"])
-        p["elbow_n"] = T["elbow_n"] + 0.9 * runb * (1 if walking else 0)
+        p["elbow_n"] = T["elbow_n"] + 0.9 * runb * (1 if walking else 0) + 0.9 * gest
         p["elbow_f"] = T["elbow_f"] + 0.9 * runb * (1 if walking else 0)
         for s in ("n", "f"):
             p["wrist_" + s] = T["wrist_" + s]
@@ -105,6 +110,8 @@ class Actor:
             p["hand_t_" + s] = (T["hx_" + s], T["hy_" + s])
             hp = T["hand_" + s]
             p["hand_" + s] = hp if hp else "relax"
+            if s == "n" and self._gest > 0.35 and p["hand_n"] == "relax":
+                p["hand_n"] = "open"
             if T.get("hold_" + s):
                 p["hold_" + s] = T["hold_" + s]
         # голова: кивки на ударных гласных, лёгкий шум
@@ -123,7 +130,7 @@ class Actor:
                     nod += 0.5 * sum(0.05 * math.exp(-((t - s0 - 0.22) / 0.1) ** 2) for s0 in other._stress[::2] if abs(t - s0 - 0.2) < 0.35) * self.style["nod"]
                     break
         p["head_yaw"] = T["head_yaw"] + noise * 0.5 + yaw_b * lk_w
-        p["head_tilt"] = T["head_tilt"] + noise + (0.03 * sw if walking else 0)
+        p["head_tilt"] = T["head_tilt"] + noise + (0.03 * sw if walking else 0) + 0.04 * self._gest
         p["head_pitch"] = T["head_pitch"] + nod * 2
         p["neck_lean"] = T["neck_lean"] + nod * 0.4
         # squash & stretch

@@ -69,8 +69,8 @@ def main():
         pan = 0.0 if ins_at(t) else max(-0.45, min(0.45, (a.tr["x"](t) - cam_x(t)) / 1800))
         add(voice, x, t, pan, 0.9)
         i = int(t * SR); talk[i:i + len(x)] = 1
-    # шаги — по касанию стопы; на траве тише и мягче, во время вставок не слышны
-    for name, a in E.actors.items():
+    # шаги (топот) убраны по просьбе заказчика (10.12.2026): тишина под ходьбой лучше
+    for name, a in ([] if os.environ.get("NO_STEPS", "1") == "1" else E.actors.items()):
         g = a._gait
         for f in range(1, len(g)):
             t = f / ep.FPS

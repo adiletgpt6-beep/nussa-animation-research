@@ -7,7 +7,7 @@
 import math
 import numpy as np
 import skia
-from canvas import paint, smooth_path, tube, Draw, shade, ellipse_pts, curve_through, col
+from canvas import paint, smooth_path, tube, Draw, shade, ellipse_pts, curve_through, col, mix
 from face import draw_face, mouth_vec
 
 HAND_PRESETS = {
@@ -223,7 +223,8 @@ class Character:
         # шея
         D = Draw(c)
         neck = smooth_path([(-R * 0.26, R * 0.55), (R * 0.24, R * 0.55), (R * 0.22, R * 1.25), (-R * 0.22, R * 1.25)], tension=0.3)
-        c.drawPath(neck, paint(shade(d.skin, 0.85)))
+        c.drawPath(neck, paint(mix(d.skin, (214, 150, 128), 0.22)))
+        c.drawOval(skia.Rect(-R * 0.30, R * 0.62, R * 0.30, R * 0.95), paint((120, 70, 60), 0.18, blur=R * 0.08))   # тень под подбородком
         if hasattr(d, "draw_head_back") and not p.get("back"):
             d.draw_head_back(c, R, t, p, lw)
         # форма головы: круг + щёки + подбородок, смещённые по yaw
