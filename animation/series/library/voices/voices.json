@@ -1,34 +1,34 @@
 {
- "model": "eleven_v3",
+ "model": "eleven_v4",
  "language_code": "ru",
  "settings": {
   "stability": 0.5,
   "similarity_boost": 0.75
  },
- "note": "Закреплено 25.11.2026 для сериала (семья: Самир, Ясмина, мама Лейла). Не менять без решения заказчика. Голоса из Voice Library ElevenLabs (взрослые исполнители).",
+ "note": "Закреплено 10.12.2026 (версия 3): по просьбе заказчика — более мягкие и нежные женские голоса; выбор по метрикам, заказчик поручил выбрать самостоятельно. Не менять без решения заказчика.",
  "voices": {
   "yasmina": {
-   "name": "Nataly - Youthful, Gentle and Cute",
-   "voice_id": "NhY0kyTmsKuEpHvDMngm",
+   "name": "Lunya - Little Fairy",
+   "voice_id": "rSfuQoQ3FY8SVKeraMAp",
    "reserve": {
-    "name": "Lunya - Little Fairy",
-    "voice_id": "rSfuQoQ3FY8SVKeraMAp"
+    "name": "Nataly - Youthful, Gentle and Soft",
+    "voice_id": "NhY0kyTmsKuEpHvDMngm"
    }
   },
   "samir": {
-   "name": "Viktoriia - Energetic and Inviting",
-   "voice_id": "8M81RK3MD7u4DOJpu2G5",
+   "name": "Kristina Denophine",
+   "voice_id": "qbPvSCJsaNwBtXokMmwm",
    "reserve": {
-    "name": "Kristina Denophine",
-    "voice_id": "qbPvSCJsaNwBtXokMmwm"
+    "name": "Valeria",
+    "voice_id": "CyTGUdVCJxZchT29M6W1"
    }
   },
   "leyla": {
-   "name": "Kari - Friendly, Warm and Engaging",
-   "voice_id": "Jbte7ht1CqapnZvc4KpK",
+   "name": "Marina - Soft, Clear and Warm",
+   "voice_id": "ymDCYd8puC7gYjxIamPt",
    "reserve": {
-    "name": "Marina - Soft, Clear and Warm",
-    "voice_id": "ymDCYd8puC7gYjxIamPt"
+    "name": "Rina - Soft, Clear and Comforting",
+    "voice_id": "ycbyWsnf4hqZgdpKHqiU"
    }
   }
  }
